@@ -1,0 +1,140 @@
+.footer {
+  background-color: var(--color-forest-950);
+  color: var(--color-white);
+  padding: 68px 0 30px;
+}
+
+.footer__grid {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr 0.7fr 1.3fr;
+  gap: 36px;
+  padding-bottom: 44px;
+  border-bottom: 1px solid rgba(165, 214, 160, 0.2);
+}
+
+.footer__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--color-cream-50);
+  margin-bottom: 14px;
+}
+
+.footer__logo-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background-color: var(--color-soft-green);
+  color: var(--color-text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.footer__tagline {
+  font-size: 0.9375rem;
+  color: rgba(250, 247, 242, 0.75);
+  max-width: 300px;
+}
+
+.footer__links-col,
+.footer__newsletter-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer__links-col h4,
+.footer__newsletter-col h4 {
+  color: var(--color-cream-50);
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+.footer__links-col a,
+.footer__links-col button {
+  text-align: left;
+  font-size: 0.9375rem;
+  color: rgba(250, 247, 242, 0.76);
+  transition: color var(--transition-fast);
+}
+
+.footer__links-col a:hover,
+.footer__links-col button:hover {
+  color: var(--color-cream-50);
+}
+
+.footer__newsletter-col p {
+  font-size: 0.875rem;
+  color: rgba(250, 247, 242, 0.76);
+}
+
+.footer__form {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.footer__form input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(250, 247, 242, 0.22);
+  background-color: rgba(250, 247, 242, 0.08);
+  color: var(--color-cream-50);
+  outline: none;
+}
+
+.footer__form input::placeholder {
+  color: rgba(250, 247, 242, 0.55);
+}
+
+.footer__subscribed {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background-color: rgba(165, 214, 160, 0.18);
+  color: var(--color-soft-green);
+  font-size: 0.875rem;
+}
+
+.footer__bottom {
+  padding-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.875rem;
+  color: rgba(250, 247, 242, 0.65);
+}
+
+.footer__bottom a:hover {
+  color: var(--color-cream-50);
+}
+
+@media (max-width: 960px) {
+  .footer__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 580px) {
+  .footer__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .footer__form {
+    flex-direction: column;
+  }
+
+  .footer__bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+

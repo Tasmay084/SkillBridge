@@ -1,0 +1,56 @@
+.steps__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.step-card {
+  background-color: var(--color-cream-50);
+  border: 1px solid var(--color-beige-200);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.step-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.step-card__icon {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-forest-900);
+  color: var(--color-cream-50);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step-card__num {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--color-beige-300);
+}
+
+.step-card__title {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.step-card__desc {
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 900px) {
+  .steps__grid {
+    grid-template-columns: 1fr;
+  }
+}

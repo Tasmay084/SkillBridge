@@ -1,0 +1,49 @@
+.impact__benefits-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.impact-benefit-card {
+  padding: 26px;
+  border-radius: var(--radius-lg);
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(165, 214, 160, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.impact-benefit-card__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background-color: rgba(165, 214, 160, 0.2);
+  color: var(--color-soft-green);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.impact-benefit-card__title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-cream-50);
+}
+
+.impact-benefit-card__desc {
+  font-size: 0.9375rem;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+@media (max-width: 960px) {
+  .impact__benefits-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .impact__benefits-grid {
+    grid-template-columns: 1fr;
+  }
+}

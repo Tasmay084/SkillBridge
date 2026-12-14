@@ -1,0 +1,211 @@
+.discovery--compact {
+  padding: 0;
+}
+
+.discovery__filters {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr auto;
+  gap: 12px;
+  padding: 14px;
+  margin-bottom: 26px;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-beige-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.discovery__filter-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-cream-50);
+  border: 1px solid var(--color-beige-100);
+  color: var(--color-forest-700);
+}
+
+.discovery__filter-field input,
+.discovery__filter-field select {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  outline: none;
+  font-size: 0.9rem;
+}
+
+.discovery__state {
+  padding: 44px 24px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-beige-200);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-text-secondary);
+}
+
+.discovery__state--error {
+  color: #991b1b;
+  border-color: #fecaca;
+  background-color: #fef2f2;
+}
+
+.discovery__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.listing-card {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-beige-200);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.listing-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-forest-700);
+}
+
+.listing-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.listing-card__category {
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-forest-50);
+  color: var(--color-forest-900);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.listing-card__price {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-beige-100);
+  color: var(--color-text-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.listing-card__title {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.listing-card__desc {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex-grow: 1;
+}
+
+.listing-card__swap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-cream-100);
+  font-size: 0.8125rem;
+  color: var(--color-forest-900);
+  font-weight: 500;
+}
+
+.listing-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  padding-top: 4px;
+  border-top: 1px solid var(--color-beige-100);
+}
+
+.listing-card__loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-text-muted);
+}
+
+.listing-card__provider-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.listing-card__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-forest-50);
+  color: var(--color-forest-900);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.listing-card__btn {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.spin {
+  animation: sb-spin 1s linear infinite;
+}
+
+@keyframes sb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 1024px) {
+  .discovery__filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .discovery__filter-field--wide {
+    grid-column: 1 / -1;
+  }
+
+  .discovery__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .discovery__filters,
+  .discovery__grid {
+    grid-template-columns: 1fr;
+  }
+}
+

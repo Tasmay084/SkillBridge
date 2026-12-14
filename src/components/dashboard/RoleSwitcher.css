@@ -1,0 +1,57 @@
+.role-switcher {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-forest-50);
+  border: 1px solid var(--color-forest-100);
+}
+
+.role-switcher__label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-forest-700);
+}
+
+.role-switcher__info strong {
+  font-size: 1rem;
+  color: var(--color-forest-900);
+}
+
+.role-switcher__toggle {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-beige-200);
+  gap: 4px;
+}
+
+.role-switcher__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.role-switcher__btn.is-active {
+  background-color: var(--color-forest-900);
+  color: var(--color-cream-50);
+}
+
+.role-switcher__add-btn {
+  padding: 10px 16px;
+  font-size: 0.875rem;
+}
+

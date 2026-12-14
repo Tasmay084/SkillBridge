@@ -1,0 +1,264 @@
+.workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.workspace__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-beige-200);
+}
+
+.workspace__tabs button {
+  padding: 9px 15px;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.workspace__tabs button.is-active {
+  background-color: var(--color-forest-900);
+  color: var(--color-cream-50);
+}
+
+.workspace__empty {
+  padding: 44px 24px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-beige-200);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-text-secondary);
+}
+
+.workspace__cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.workspace__list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ws-card,
+.ws-request-row,
+.ws-form {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-beige-200);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.ws-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ws-card__top,
+.ws-request-row__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ws-card__desc {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+}
+
+.ws-card__meta {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.ws-card__actions,
+.ws-request-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.ws-card__confirm {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.85rem;
+  color: #991b1b;
+}
+
+.ws-card__confirm > div {
+  display: flex;
+  gap: 8px;
+}
+
+.btn--danger {
+  background-color: #b91c1c;
+  color: var(--color-white);
+}
+
+.ws-request-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.ws-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ws-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.ws-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ws-form input,
+.ws-form select,
+.ws-form textarea {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-beige-300);
+  background-color: var(--color-cream-50);
+  font-weight: 400;
+  outline: none;
+}
+
+.ws-form__actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.avail-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.avail-slot-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-forest-50);
+  border: 1px solid var(--color-forest-100);
+  color: var(--color-forest-900);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.status-pill {
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.status-pill--pending {
+  background-color: var(--color-amber-100);
+  color: #92400e;
+}
+
+.status-pill--accepted {
+  background-color: var(--color-forest-100);
+  color: var(--color-forest-900);
+}
+
+.status-pill--completed {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.status-pill--rejected,
+.status-pill--cancelled {
+  background-color: var(--color-beige-100);
+  color: var(--color-text-muted);
+}
+
+.ws-chat-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 16px;
+}
+
+.ws-chat-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ws-chat-thread {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-beige-200);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ws-chat-thread.is-active {
+  border-color: var(--color-forest-900);
+  background-color: var(--color-forest-50);
+}
+
+.ws-chat-thread strong {
+  font-size: 0.9rem;
+}
+
+.ws-chat-thread span {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.ws-chat-thread small {
+  font-size: 0.72rem;
+  color: var(--color-forest-700);
+  font-weight: 600;
+}
+
+@media (max-width: 820px) {
+  .workspace__cards,
+  .ws-form__grid,
+  .ws-chat-layout {
+    grid-template-columns: 1fr;
+  }
+}
+

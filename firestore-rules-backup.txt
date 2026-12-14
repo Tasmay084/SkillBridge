@@ -1,0 +1,453 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper: user must be authenticated with Firebase Auth
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Helper: authenticated user's UID must match the document ID
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Helper: read user's roles from /users/{uid}
+    function userHasRole(role) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && role in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.roles;
+    }
+
+    // Helper: roles must be a non-empty list containing only 'learner' and/or 'provider'
+    function hasValidRoles(roles) {
+      return roles is list
+        && roles.size() >= 1
+        && roles.size() <= 2
+        && roles.hasOnly(['learner', 'provider']);
+    }
+
+    // Helper: activeRole must be one of the roles the user actually holds
+    function hasValidActiveRole(activeRole, roles) {
+      return activeRole is string && activeRole in roles;
+    }
+
+    // ------------------------------------------------------------------
+    // Private User Account Profiles: /users/{uid}
+    // ------------------------------------------------------------------
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 2
+        && request.resource.data.phoneNumber is string
+        && request.resource.data.location is string
+        && request.resource.data.emailVerified == request.auth.token.email_verified
+        && hasValidRoles(request.resource.data.roles)
+        && hasValidActiveRole(request.resource.data.activeRole, request.resource.data.roles);
+
+      allow update: if isOwner(uid)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly([
+            'fullName',
+            'phoneNumber',
+            'location',
+            'bio',
+            'roles',
+            'activeRole',
+            'photoURL',
+            'emailVerified',
+            'updatedAt'
+          ])
+        && (!('bio' in request.resource.data)
+            || (request.resource.data.bio is string && request.resource.data.bio.size() <= 500))
+        && (
+          request.resource.data.emailVerified == resource.data.emailVerified
+          || request.resource.data.emailVerified == request.auth.token.email_verified
+        )
+        && hasValidRoles(request.resource.data.roles)
+        && request.resource.data.roles.hasAll(resource.data.roles)
+        && hasValidActiveRole(request.resource.data.activeRole, request.resource.data.roles);
+
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Public Provider Profiles: /publicProfiles/{uid}
+    // ------------------------------------------------------------------
+    match /publicProfiles/{uid} {
+      allow read: if true;
+
+      allow create, update: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 2
+        && request.resource.data.location is string
+        && (!('bio' in request.resource.data)
+            || (request.resource.data.bio is string && request.resource.data.bio.size() <= 500))
+        && hasValidRoles(request.resource.data.roles)
+        && ('provider' in request.resource.data.roles)
+        && !('email' in request.resource.data)
+        && !('phoneNumber' in request.resource.data);
+
+      allow delete: if isOwner(uid);
+    }
+
+    // ------------------------------------------------------------------
+    // Skill Listings: /skillListings/{listingId}
+    // Public can read active listings; only the provider owner can manage
+    // ------------------------------------------------------------------
+    match /skillListings/{listingId} {
+      allow read: if resource.data.isActive == true
+        || (isSignedIn() && resource.data.providerUid == request.auth.uid);
+
+      allow create: if isSignedIn()
+        && userHasRole('provider')
+        && request.resource.data.providerUid == request.auth.uid
+        && request.resource.data.providerName is string
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 3
+        && request.resource.data.title.size() <= 100
+        && request.resource.data.category is string
+        && request.resource.data.description is string
+        && request.resource.data.description.size() >= 10
+        && request.resource.data.teachingMode in ['online', 'in-person', 'both']
+        && request.resource.data.pricingType in ['free-exchange', 'free', 'paid']
+        && request.resource.data.price is number
+        && request.resource.data.price >= 0
+        && request.resource.data.isActive is bool
+        && !('email' in request.resource.data)
+        && !('phoneNumber' in request.resource.data);
+
+      allow update: if isSignedIn()
+        && resource.data.providerUid == request.auth.uid
+        && request.resource.data.providerUid == resource.data.providerUid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 3
+        && request.resource.data.description is string
+        && request.resource.data.description.size() >= 10
+        && request.resource.data.teachingMode in ['online', 'in-person', 'both']
+        && request.resource.data.pricingType in ['free-exchange', 'free', 'paid']
+        && request.resource.data.price is number
+        && request.resource.data.price >= 0
+        && request.resource.data.isActive is bool
+        && !('email' in request.resource.data)
+        && !('phoneNumber' in request.resource.data);
+
+      allow delete: if isSignedIn()
+        && resource.data.providerUid == request.auth.uid;
+    }
+
+    // ------------------------------------------------------------------
+    // Provider Availability: /providerAvailability/{providerUid}
+    // ------------------------------------------------------------------
+    match /providerAvailability/{providerUid} {
+      allow read: if true;
+
+      allow create, update: if isOwner(providerUid)
+        && userHasRole('provider')
+        && request.resource.data.providerUid == providerUid
+        && request.resource.data.sessionDurationMinutes is number
+        && request.resource.data.sessionDurationMinutes >= 15
+        && request.resource.data.sessionDurationMinutes <= 180
+        && request.resource.data.slots is list;
+
+      allow delete: if isOwner(providerUid);
+    }
+
+    // ------------------------------------------------------------------
+    // Booked Slots (Concurrency Lock): /bookedSlots/{slotKey}
+    // Prevents double-booking the same provider date + time
+    // ------------------------------------------------------------------
+    match /bookedSlots/{slotKey} {
+      allow read: if isSignedIn();
+
+      allow create: if isSignedIn()
+        && request.resource.data.slotKey == slotKey
+        && !('email' in request.resource.data)
+        && !('phoneNumber' in request.resource.data)
+        && (
+          (
+            request.resource.data.providerUid == request.auth.uid
+            && getAfter(/databases/$(database)/documents/sessionRequests/$(request.resource.data.requestId)).data.providerUid == request.auth.uid
+            && getAfter(/databases/$(database)/documents/sessionRequests/$(request.resource.data.requestId)).data.slotKey == slotKey
+            && getAfter(/databases/$(database)/documents/sessionRequests/$(request.resource.data.requestId)).data.status == 'Accepted'
+          )
+          || (
+            request.resource.data.learnerUid == request.auth.uid
+            && getAfter(/databases/$(database)/documents/sessionRequests/$(request.resource.data.requestId)).data.learnerUid == request.auth.uid
+            && getAfter(/databases/$(database)/documents/sessionRequests/$(request.resource.data.requestId)).data.providerUid == request.resource.data.providerUid
+            && getAfter(/databases/$(database)/documents/sessionRequests/$(request.resource.data.requestId)).data.slotKey == slotKey
+            && getAfter(/databases/$(database)/documents/sessionRequests/$(request.resource.data.requestId)).data.status == 'Pending'
+          )
+        );
+
+      allow update: if false;
+
+      allow delete: if isSignedIn()
+        && (
+          resource.data.providerUid == request.auth.uid
+          || (
+            exists(/databases/$(database)/documents/sessionRequests/$(resource.data.requestId))
+            && get(/databases/$(database)/documents/sessionRequests/$(resource.data.requestId)).data.learnerUid == request.auth.uid
+          )
+        );
+    }
+
+    // ------------------------------------------------------------------
+    // Session Requests: /sessionRequests/{requestId}
+    // ------------------------------------------------------------------
+    match /sessionRequests/{requestId} {
+      allow read: if isSignedIn()
+        && (request.auth.uid == resource.data.learnerUid
+            || request.auth.uid == resource.data.providerUid);
+
+      allow create: if isSignedIn()
+        && request.resource.data.learnerUid == request.auth.uid
+        && request.resource.data.providerUid != request.auth.uid
+        && request.resource.data.status == 'Pending'
+        && request.resource.data.requestedDate is string
+        && request.resource.data.requestedTime is string
+        && request.resource.data.slotKey == request.resource.data.providerUid + '_' + request.resource.data.requestedDate + '_' + request.resource.data.requestedTime
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 3
+        && exists(/databases/$(database)/documents/skillListings/$(request.resource.data.listingId))
+        && get(/databases/$(database)/documents/skillListings/$(request.resource.data.listingId)).data.isActive == true
+        && get(/databases/$(database)/documents/skillListings/$(request.resource.data.listingId)).data.providerUid == request.resource.data.providerUid
+        && !exists(/databases/$(database)/documents/bookedSlots/$(request.resource.data.slotKey));
+
+      allow update: if isSignedIn()
+        && request.resource.data.learnerUid == resource.data.learnerUid
+        && request.resource.data.providerUid == resource.data.providerUid
+        && request.resource.data.listingId == resource.data.listingId
+        && (!('message' in resource.data) || request.resource.data.message == resource.data.message)
+        && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt)
+        && (
+          // 1. Learner can cancel their own Pending or Accepted request
+          (
+            request.auth.uid == resource.data.learnerUid
+            && request.resource.data.requestedDate == resource.data.requestedDate
+            && request.resource.data.requestedTime == resource.data.requestedTime
+            && (!('slotKey' in resource.data) || request.resource.data.slotKey == resource.data.slotKey)
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['status', 'sessionHistory', 'updatedAt'])
+            && resource.data.status in ['Pending', 'Accepted']
+            && request.resource.data.status == 'Cancelled'
+          )
+          // 2. Learner can request a reschedule (original date/time/status preserved until provider approves)
+          || (
+            request.auth.uid == resource.data.learnerUid
+            && resource.data.status in ['Pending', 'Accepted']
+            && request.resource.data.requestedDate == resource.data.requestedDate
+            && request.resource.data.requestedTime == resource.data.requestedTime
+            && (!('slotKey' in resource.data) || request.resource.data.slotKey == resource.data.slotKey)
+            && request.resource.data.status == resource.data.status
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['rescheduleRequest', 'updatedAt'])
+            && request.resource.data.rescheduleRequest.status == 'Pending'
+            && request.resource.data.rescheduleRequest.requestedDate is string
+            && request.resource.data.rescheduleRequest.requestedTime is string
+            && request.resource.data.rescheduleRequest.slotKey == resource.data.providerUid + '_' + request.resource.data.rescheduleRequest.requestedDate + '_' + request.resource.data.rescheduleRequest.requestedTime
+            && !exists(/databases/$(database)/documents/bookedSlots/$(request.resource.data.rescheduleRequest.slotKey))
+          )
+          // 3. Provider can accept/reject Pending, or mark Accepted as Completed/Cancelled
+          || (
+            request.auth.uid == resource.data.providerUid
+            && request.resource.data.requestedDate == resource.data.requestedDate
+            && request.resource.data.requestedTime == resource.data.requestedTime
+            && request.resource.data.slotKey == resource.data.slotKey
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['status', 'sessionHistory', 'updatedAt'])
+            && (
+              (resource.data.status == 'Pending' && request.resource.data.status in ['Accepted', 'Rejected'])
+              || (resource.data.status == 'Accepted' && request.resource.data.status in ['Completed', 'Cancelled'])
+            )
+          )
+          // 4. Provider approves a pending reschedule and transfers booking lock to the new slot
+          || (
+            request.auth.uid == resource.data.providerUid
+            && resource.data.status in ['Pending', 'Accepted']
+            && resource.data.rescheduleRequest.status == 'Pending'
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['requestedDate', 'requestedTime', 'slotKey', 'status', 'rescheduleRequest', 'sessionHistory', 'updatedAt'])
+            && request.resource.data.requestedDate == resource.data.rescheduleRequest.requestedDate
+            && request.resource.data.requestedTime == resource.data.rescheduleRequest.requestedTime
+            && request.resource.data.slotKey == resource.data.rescheduleRequest.slotKey
+            && request.resource.data.status == 'Accepted'
+            && request.resource.data.rescheduleRequest.status == 'Approved'
+            && getAfter(/databases/$(database)/documents/bookedSlots/$(request.resource.data.slotKey)).data.requestId == requestId
+          )
+          // 5. Provider declines a pending reschedule (keeps original date/time/status)
+          || (
+            request.auth.uid == resource.data.providerUid
+            && resource.data.status in ['Pending', 'Accepted']
+            && resource.data.rescheduleRequest.status == 'Pending'
+            && request.resource.data.requestedDate == resource.data.requestedDate
+            && request.resource.data.requestedTime == resource.data.requestedTime
+            && request.resource.data.slotKey == resource.data.slotKey
+            && request.resource.data.status == resource.data.status
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['rescheduleRequest', 'updatedAt'])
+            && request.resource.data.rescheduleRequest.status == 'Rejected'
+          )
+        );
+
+      allow delete: if false;
+
+      // ----------------------------------------------------------------
+      // Conversation Messages: /sessionRequests/{requestId}/messages/{messageId}
+      // Restricted strictly to the learner and provider of that request
+      // ----------------------------------------------------------------
+      match /messages/{messageId} {
+        allow read: if isSignedIn()
+          && (
+            request.auth.uid == get(/databases/$(database)/documents/sessionRequests/$(requestId)).data.learnerUid
+            || request.auth.uid == get(/databases/$(database)/documents/sessionRequests/$(requestId)).data.providerUid
+          );
+
+        allow create: if isSignedIn()
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.senderName is string
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1
+          && request.resource.data.text.size() <= 1000
+          && (
+            request.auth.uid == get(/databases/$(database)/documents/sessionRequests/$(requestId)).data.learnerUid
+            || request.auth.uid == get(/databases/$(database)/documents/sessionRequests/$(requestId)).data.providerUid
+          );
+
+        allow update, delete: if false;
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Provider Reviews & Ratings: /reviews/{requestId}
+    // One review per Completed session, created only by the participating learner
+    // ------------------------------------------------------------------
+    match /reviews/{requestId} {
+      allow read: if true;
+
+      allow create: if isSignedIn()
+        && request.resource.data.requestId == requestId
+        && request.resource.data.learnerUid == request.auth.uid
+        && request.resource.data.providerUid != request.auth.uid
+        && exists(/databases/$(database)/documents/sessionRequests/$(requestId))
+        && get(/databases/$(database)/documents/sessionRequests/$(requestId)).data.learnerUid == request.auth.uid
+        && get(/databases/$(database)/documents/sessionRequests/$(requestId)).data.providerUid == request.resource.data.providerUid
+        && get(/databases/$(database)/documents/sessionRequests/$(requestId)).data.listingId == request.resource.data.listingId
+        && get(/databases/$(database)/documents/sessionRequests/$(requestId)).data.status == 'Completed'
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && (!('comment' in request.resource.data)
+            || (request.resource.data.comment is string && request.resource.data.comment.size() <= 500))
+        && request.resource.data.learnerName is string
+        && !('email' in request.resource.data)
+        && !('phoneNumber' in request.resource.data);
+
+      allow update, delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // In-App Notifications: /notifications/{notificationId}
+    // Users can read/update only their own notifications.
+    // Creation is limited to participants of an existing sessionRequest.
+    // ------------------------------------------------------------------
+    match /notifications/{notificationId} {
+      allow read: if isSignedIn()
+        && resource.data.recipientUid == request.auth.uid;
+
+      allow create: if isSignedIn()
+        && request.resource.data.senderUid == request.auth.uid
+        && request.resource.data.recipientUid is string
+        && request.resource.data.relatedRequestId is string
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 1
+        && request.resource.data.title.size() <= 140
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 1
+        && request.resource.data.message.size() <= 400
+        && request.resource.data.isRead == false
+        && request.resource.data.createdAt == request.time
+        && !('email' in request.resource.data)
+        && !('phoneNumber' in request.resource.data)
+        && exists(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId))
+        && (
+          request.auth.uid == get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.learnerUid
+          || request.auth.uid == get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.providerUid
+        )
+        && (
+          request.resource.data.recipientUid == get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.learnerUid
+          || request.resource.data.recipientUid == get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.providerUid
+        )
+        && (
+          (
+            request.resource.data.type == 'session_request'
+            && request.auth.uid == get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.learnerUid
+            && request.resource.data.recipientUid == get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.providerUid
+            && get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.status == 'Pending'
+          )
+          || (
+            request.resource.data.type == 'session_accepted'
+            && request.auth.uid == get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.providerUid
+            && request.resource.data.recipientUid == get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.learnerUid
+            && get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.status == 'Accepted'
+          )
+          || (
+            request.resource.data.type == 'session_rejected'
+            && request.auth.uid == get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.providerUid
+            && request.resource.data.recipientUid == get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.learnerUid
+            && get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.status == 'Rejected'
+          )
+          || (
+            request.resource.data.type == 'session_cancelled'
+            && get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.status == 'Cancelled'
+          )
+          || (
+            request.resource.data.type == 'reschedule_requested'
+            && request.auth.uid == get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.learnerUid
+            && get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.status in ['Pending', 'Accepted']
+            && get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.rescheduleRequest.status == 'Pending'
+          )
+          || (
+            request.resource.data.type == 'reschedule_approved'
+            && request.auth.uid == get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.providerUid
+            && get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.status == 'Accepted'
+            && get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.rescheduleRequest.status == 'Approved'
+          )
+          || (
+            request.resource.data.type == 'reschedule_rejected'
+            && request.auth.uid == get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.providerUid
+            && get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.status in ['Pending', 'Accepted']
+            && get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.rescheduleRequest.status == 'Rejected'
+          )
+          || (
+            request.resource.data.type == 'new_message'
+            && request.resource.data.recipientUid != request.auth.uid
+          )
+          || (
+            request.resource.data.type == 'review_submitted'
+            && request.auth.uid == get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.learnerUid
+            && request.resource.data.recipientUid == get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.providerUid
+            && get(/databases/$(database)/documents/sessionRequests/$(request.resource.data.relatedRequestId)).data.status == 'Completed'
+            && exists(/databases/$(database)/documents/reviews/$(request.resource.data.relatedRequestId))
+          )
+        );
+
+      allow update: if isSignedIn()
+        && resource.data.recipientUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead', 'readAt'])
+        && request.resource.data.isRead is bool;
+
+      allow delete: if false;
+    }
+  }
+}

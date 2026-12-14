@@ -1,0 +1,238 @@
+.sb-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background-color: rgba(32, 40, 32, 0.56);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.sb-modal {
+  position: relative;
+  width: 100%;
+  max-width: 470px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background-color: var(--color-cream-50);
+  border: 1px solid var(--color-beige-200);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  box-shadow: var(--shadow-lg);
+}
+
+.sb-modal--wide {
+  max-width: 580px;
+}
+
+.sb-modal__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: var(--color-beige-100);
+  color: var(--color-text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sb-modal__tabs {
+  display: flex;
+  gap: 8px;
+  padding: 5px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-beige-100);
+  margin-bottom: 18px;
+}
+
+.sb-modal__tabs button {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.sb-modal__tabs button.is-active {
+  background-color: var(--color-forest-900);
+  color: var(--color-cream-50);
+}
+
+.sb-modal__title {
+  font-size: 1.375rem;
+  margin-bottom: 6px;
+}
+
+.sb-modal__subtitle {
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary);
+  margin-bottom: 18px;
+}
+
+.sb-modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sb-modal__form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.sb-modal__form input,
+.sb-modal__form textarea {
+  padding: 11px 13px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-beige-300);
+  background-color: var(--color-white);
+  font-weight: 400;
+  outline: none;
+}
+
+.sb-modal__form input:focus,
+.sb-modal__form textarea:focus {
+  border-color: var(--color-forest-700);
+}
+
+.sb-modal__submit {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.sb-modal__success {
+  text-align: center;
+  padding: 12px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-forest-900);
+}
+
+.sb-modal__success p {
+  color: var(--color-text-secondary);
+  font-size: 0.9375rem;
+}
+
+.sb-demo__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-forest-100);
+  color: var(--color-forest-900);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.sb-demo__panel {
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-beige-200);
+  margin-bottom: 18px;
+}
+
+.sb-demo__panel h4 {
+  font-size: 1.0625rem;
+  margin-bottom: 8px;
+}
+
+.sb-demo__panel p {
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary);
+  margin-bottom: 14px;
+}
+
+.sb-demo__panel ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sb-demo__panel li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-forest-900);
+}
+
+.sb-demo__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.sb-provider-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.sb-provider-head__avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background-color: var(--color-forest-900);
+  color: var(--color-cream-50);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sb-provider-head__name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-forest-900);
+}
+
+.sb-provider-head p {
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary);
+}
+
+.sb-provider-head small {
+  font-size: 0.8125rem;
+  color: var(--color-forest-700);
+  font-weight: 600;
+}
+
+.sb-provider-bio {
+  font-size: 0.9375rem;
+  color: var(--color-text-secondary);
+  margin-bottom: 14px;
+}
+
+.sb-provider-swap {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-beige-100);
+  margin-bottom: 16px;
+  font-size: 0.875rem;
+}
+
+.sb-provider-swap span {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+}
+

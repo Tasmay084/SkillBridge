@@ -1,0 +1,236 @@
+.sb-modal--detail {
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.detail-modal__header {
+  margin-bottom: 16px;
+}
+
+.detail-modal__header h2 {
+  font-size: 1.5rem;
+  margin: 8px 0 6px;
+}
+
+.detail-modal__provider {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.detail-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.detail-modal__desc {
+  font-size: 0.95rem;
+  color: var(--color-text-primary);
+  line-height: 1.6;
+}
+
+.detail-modal__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.detail-modal__box {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-beige-200);
+}
+
+.detail-modal__box span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-forest-700);
+  margin-bottom: 4px;
+}
+
+.detail-modal__box strong {
+  font-size: 0.9rem;
+  color: var(--color-text-primary);
+}
+
+.detail-modal__availability {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-forest-50);
+  border: 1px solid var(--color-forest-100);
+}
+
+.detail-modal__avail-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-forest-900);
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+}
+
+.detail-modal__muted {
+  font-size: 0.84rem;
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.detail-modal__cta-box {
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-beige-100);
+  border: 1px solid var(--color-beige-200);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail-modal__cta-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.detail-modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-beige-200);
+}
+
+.detail-modal__form h4 {
+  font-size: 1.05rem;
+}
+
+.detail-modal__form-row {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 14px;
+}
+
+.detail-modal__form label,
+.detail-modal__slots-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.detail-modal__form label span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.detail-modal__form input,
+.detail-modal__form textarea {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-beige-300);
+  background-color: var(--color-white);
+  font-weight: 400;
+  outline: none;
+}
+
+.detail-modal__slot-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.detail-modal__quick-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.detail-modal__quick-dates > span {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.detail-modal__reviews {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-beige-200);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.detail-modal__reviews-head {
+  color: var(--color-forest-900);
+  font-size: 0.92rem;
+}
+
+.detail-modal__reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.detail-modal__review-item {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-forest-50);
+  border: 1px solid var(--color-beige-100);
+}
+
+.detail-modal__review-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  color: var(--color-forest-900);
+  margin-bottom: 4px;
+}
+
+.detail-modal__review-item p {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+}
+
+.slot-pill {
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-beige-300);
+  background-color: var(--color-white);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.slot-pill.is-selected {
+  background-color: var(--color-forest-900);
+  border-color: var(--color-forest-900);
+  color: var(--color-cream-50);
+}
+
+.slot-pill.is-booked {
+  background-color: var(--color-beige-100);
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .detail-modal__grid,
+  .detail-modal__form-row {
+    grid-template-columns: 1fr;
+  }
+}
+

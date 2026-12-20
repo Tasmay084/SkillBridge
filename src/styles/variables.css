@@ -1,28 +1,30 @@
 :root {
-  /* White & Natural Green Palette */
-  --color-forest-950: #233322;
-  --color-forest-900: #30452f;
-  --color-forest-800: #3b553a;
-  --color-forest-700: #466645;
-  --color-forest-600: #a5d6a0;
-  --color-forest-100: #e5f3e3;
-  --color-forest-50: #f4f7f2;
+  /* Warm Cream, Peach & Vibrant Orange Palette */
+  --color-forest-950: #1e1b18;
+  --color-forest-900: #f97316;
+  --color-forest-800: #ea580c;
+  --color-forest-700: #fb923c;
+  --color-forest-600: #fdba74;
+  --color-forest-100: #ffedd5;
+  --color-forest-50: #fff7ed;
 
-  --color-cream-50: #ffffff;
-  --color-cream-100: #ffffff;
-  --color-beige-100: #f4f7f2;
-  --color-beige-200: #dce5da;
-  --color-beige-300: #c5d3c2;
+  --color-cream-50: #fffbf7;
+  --color-cream-100: #fffdf9;
+  --color-beige-100: #f9f1e8;
+  --color-beige-200: #efe0d1;
+  --color-beige-300: #e2cbb5;
 
   --color-white: #ffffff;
-  --color-soft-green: #a5d6a0;
-  --color-amber-500: #b45309;
+  --color-peach-100: #fde8d7;
+  --color-peach-200: #fbd5b5;
+  --color-soft-green: #fdba74;
+  --color-amber-500: #d97706;
   --color-amber-100: #fef3c7;
 
   /* Text */
-  --color-text-primary: #202820;
-  --color-text-secondary: #485648;
-  --color-text-muted: #657465;
+  --color-text-primary: #1f1d1a;
+  --color-text-secondary: #524c46;
+  --color-text-muted: #78716c;
   --color-text-on-dark: #ffffff;
 
   /* Typography */
@@ -35,15 +37,15 @@
 
   /* Radii */
   --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-xl: 24px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
   --radius-full: 9999px;
 
   /* Shadows */
-  --shadow-sm: 0 2px 8px rgba(48, 69, 47, 0.05);
-  --shadow-md: 0 8px 24px rgba(48, 69, 47, 0.08);
-  --shadow-lg: 0 18px 42px rgba(48, 69, 47, 0.12);
+  --shadow-sm: 0 2px 10px rgba(31, 29, 26, 0.05);
+  --shadow-md: 0 10px 26px rgba(31, 29, 26, 0.07);
+  --shadow-lg: 0 20px 44px rgba(31, 29, 26, 0.11);
 
   /* Transitions */
   --transition-fast: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);

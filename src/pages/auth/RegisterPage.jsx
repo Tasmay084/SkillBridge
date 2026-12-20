@@ -14,13 +14,17 @@ import {
   User,
 } from 'lucide-react';
 import AuthLayout from '../../components/auth/AuthLayout';
+import MultiSkillSelector from '../../components/skills/MultiSkillSelector';
 import { useAuth } from '../../context/useAuth';
 import { registerWithEmail } from '../../services/authService';
 import {
   getAuthErrorMessage,
+  sanitizeRegistrationLocation,
+  sanitizeRegistrationPhone,
   validateEmail,
   validatePassword,
-  validatePhone,
+  validateRegistrationLocation,
+  validateRegistrationPhone,
 } from '../../utils/authValidation';
 import './AuthPages.css';
 
@@ -60,6 +64,7 @@ export default function RegisterPage() {
     password: '',
     confirmPassword: '',
     roleChoice: 'both',
+    selectedSkills: [],
     acceptTerms: false,
   });
 
@@ -89,12 +94,11 @@ export default function RegisterPage() {
     const emailErr = validateEmail(form.email);
     if (emailErr) errors.email = emailErr;
 
-    const phoneErr = validatePhone(form.phoneNumber);
+    const phoneErr = validateRegistrationPhone(form.phoneNumber);
     if (phoneErr) errors.phoneNumber = phoneErr;
 
-    if (!form.location.trim() || form.location.trim().length < 2) {
-      errors.location = 'Please enter your neighbourhood or local area.';
-    }
+    const locationErr = validateRegistrationLocation(form.location);
+    if (locationErr) errors.location = locationErr;
 
     const pwErr = validatePassword(form.password);
     if (pwErr) errors.password = pwErr;
@@ -136,6 +140,7 @@ export default function RegisterPage() {
         password: form.password,
         location: form.location,
         roles: selectedOption.roles,
+        selectedSkills: selectedOption.roles.includes('provider') ? form.selectedSkills : [],
       });
 
       await refreshProfile();
@@ -212,10 +217,44 @@ export default function RegisterPage() {
               <input
                 id="reg-phone"
                 type="tel"
+                maxLength={10}
                 className={`auth-field__input ${fieldErrors.phoneNumber ? 'auth-field__input--error' : ''}`}
                 value={form.phoneNumber}
-                onChange={(e) => updateField('phoneNumber', e.target.value)}
-                placeholder="e.g. +91 98765 43210"
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  const sanitized = sanitizeRegistrationPhone(raw);
+                  updateField('phoneNumber', sanitized);
+                  if (raw !== sanitized) {
+                    setFieldErrors((prev) => ({
+                      ...prev,
+                      phoneNumber:
+                        raw.length > 10
+                          ? 'Phone number cannot exceed 10 characters.'
+                          : 'Only digits (0–9) and single spaces are allowed (no leading space).',
+                    }));
+                  }
+                }}
+                onPaste={(e) => {
+                  e.preventDefault();
+                  const pasted = e.clipboardData?.getData('text') || '';
+                  const input = e.currentTarget;
+                  const start = input.selectionStart ?? form.phoneNumber.length;
+                  const end = input.selectionEnd ?? form.phoneNumber.length;
+                  const combined =
+                    form.phoneNumber.slice(0, start) + pasted + form.phoneNumber.slice(end);
+                  const sanitized = sanitizeRegistrationPhone(combined);
+                  updateField('phoneNumber', sanitized);
+                  if (combined !== sanitized) {
+                    setFieldErrors((prev) => ({
+                      ...prev,
+                      phoneNumber:
+                        combined.length > 10
+                          ? 'Phone number cannot exceed 10 characters.'
+                          : 'Only digits (0–9) and single spaces are allowed (no leading space).',
+                    }));
+                  }
+                }}
+                placeholder="e.g. 9876543210"
                 autoComplete="tel"
               />
             </div>
@@ -235,7 +274,36 @@ export default function RegisterPage() {
                 type="text"
                 className={`auth-field__input ${fieldErrors.location ? 'auth-field__input--error' : ''}`}
                 value={form.location}
-                onChange={(e) => updateField('location', e.target.value)}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  const sanitized = sanitizeRegistrationLocation(raw);
+                  updateField('location', sanitized);
+                  if (raw !== sanitized) {
+                    setFieldErrors((prev) => ({
+                      ...prev,
+                      location:
+                        'Only English letters (A–Z, a–z) and single spaces are allowed (no leading space).',
+                    }));
+                  }
+                }}
+                onPaste={(e) => {
+                  e.preventDefault();
+                  const pasted = e.clipboardData?.getData('text') || '';
+                  const input = e.currentTarget;
+                  const start = input.selectionStart ?? form.location.length;
+                  const end = input.selectionEnd ?? form.location.length;
+                  const combined =
+                    form.location.slice(0, start) + pasted + form.location.slice(end);
+                  const sanitized = sanitizeRegistrationLocation(combined);
+                  updateField('location', sanitized);
+                  if (combined !== sanitized) {
+                    setFieldErrors((prev) => ({
+                      ...prev,
+                      location:
+                        'Only English letters (A–Z, a–z) and single spaces are allowed (no leading space).',
+                    }));
+                  }
+                }}
                 placeholder="e.g. Greenwood Neighbourhood"
               />
             </div>
@@ -331,6 +399,13 @@ export default function RegisterPage() {
             })}
           </div>
         </div>
+
+        {(form.roleChoice === 'provider' || form.roleChoice === 'both') && (
+          <MultiSkillSelector
+            selectedSkills={form.selectedSkills}
+            onChange={(nextSkills) => updateField('selectedSkills', nextSkills)}
+          />
+        )}
 
         <div className="auth-field">
           <label className="auth-check">

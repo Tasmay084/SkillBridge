@@ -16,6 +16,49 @@ export function validatePhone(phone) {
   return '';
 }
 
+export function sanitizeRegistrationPhone(value) {
+  return String(value || '')
+    .replace(/[^0-9 ]/g, '')
+    .replace(/^ +/, '')
+    .replace(/ {2,}/g, ' ')
+    .slice(0, 10);
+}
+
+export function validateRegistrationPhone(phone) {
+  const value = String(phone || '');
+  if (!value.trim()) return 'Phone number is required.';
+  if (/^ /.test(value)) return 'Phone number cannot start with a space.';
+  if (/ {2,}/.test(value)) return 'Phone number cannot contain consecutive spaces.';
+  if (!/^[0-9 ]+$/.test(value)) {
+    return 'Phone number may contain only digits (0–9) and spaces.';
+  }
+  if (value.length !== 10) {
+    return 'Phone number must be exactly 10 characters (digits and spaces).';
+  }
+  return '';
+}
+
+export function sanitizeRegistrationLocation(value) {
+  return String(value || '')
+    .replace(/[^A-Za-z ]/g, '')
+    .replace(/^ +/, '')
+    .replace(/ {2,}/g, ' ');
+}
+
+export function validateRegistrationLocation(location) {
+  const value = String(location || '');
+  if (!value.trim()) return 'Location / Neighbourhood is required.';
+  if (/^ /.test(value)) return 'Location cannot start with a space.';
+  if (/ {2,}/.test(value)) return 'Location cannot contain consecutive spaces.';
+  if (!/^[A-Za-z ]+$/.test(value)) {
+    return 'Location may contain only English letters (A–Z, a–z) and spaces.';
+  }
+  if (value.trim().length < 2) {
+    return 'Please enter your neighbourhood or local area (at least 2 letters).';
+  }
+  return '';
+}
+
 export function validatePassword(password) {
   if (!password) return 'Password is required.';
   if (password.length < 8) {

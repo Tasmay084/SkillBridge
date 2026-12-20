@@ -32,6 +32,7 @@ export async function registerWithEmail({
   password,
   location,
   roles,
+  selectedSkills = [],
 }) {
   assertAuthReady();
 
@@ -54,6 +55,7 @@ export async function registerWithEmail({
     phoneNumber,
     location,
     roles,
+    selectedSkills,
     emailVerified: credential.user.emailVerified,
   });
 

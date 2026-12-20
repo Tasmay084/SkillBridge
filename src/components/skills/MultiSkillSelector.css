@@ -1,0 +1,100 @@
+.multi-skill {
+  border: 1px solid var(--color-beige-200);
+  border-radius: var(--radius-md);
+  background-color: var(--color-cream-50);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.multi-skill__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.multi-skill__title {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-bottom: 3px;
+}
+
+.multi-skill__subtitle {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  line-height: 1.45;
+}
+
+.multi-skill__toggle {
+  padding: 7px 14px;
+  font-size: 0.8125rem;
+  flex-shrink: 0;
+}
+
+.multi-skill__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.multi-skill__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-forest-700);
+  box-shadow: var(--shadow-sm);
+}
+
+.multi-skill__chip-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.multi-skill__chip-text strong {
+  font-size: 0.825rem;
+  color: var(--color-forest-900);
+}
+
+.multi-skill__chip-text small {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+
+.multi-skill__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: none;
+  background-color: var(--color-forest-50);
+  color: var(--color-forest-900);
+  cursor: pointer;
+}
+
+.multi-skill__remove:hover {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.multi-skill__notice {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--color-forest-900);
+  font-weight: 500;
+}
+
+.multi-skill__browser-wrap {
+  margin-top: 4px;
+}
+

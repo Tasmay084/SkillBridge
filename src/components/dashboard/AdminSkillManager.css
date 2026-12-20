@@ -1,0 +1,342 @@
+.admin-skill-manager {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.admin-skill-manager__banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.35rem 1.5rem;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #fff5ec 0%, #ffffff 100%);
+  border: 1px solid rgba(234, 88, 12, 0.22);
+}
+
+.admin-skill-manager__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-accent, #ea580c);
+  margin-bottom: 0.35rem;
+}
+
+.admin-skill-manager__banner h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.35rem;
+}
+
+.admin-skill-manager__banner p {
+  margin: 0;
+  color: var(--color-text-muted, #5c534a);
+  font-size: 0.92rem;
+}
+
+.admin-forms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.admin-form-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.admin-form-card h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.admin-form-card label,
+.admin-suggestion-review-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-text, #231f1b);
+}
+
+.admin-form-card input,
+.admin-form-card select,
+.admin-suggestion-review-grid input,
+.admin-suggestion-review-grid select,
+.admin-inline-edit input,
+.admin-inline-edit select {
+  padding: 0.62rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid var(--color-border, #e6ddd3);
+  background: #fff;
+  font-size: 0.92rem;
+  color: var(--color-text, #231f1b);
+}
+
+.admin-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.admin-filter-bar__search {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex: 1 1 260px;
+  padding: 0.55rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid var(--color-border, #e6ddd3);
+  background: #fff;
+}
+
+.admin-filter-bar__search input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 0.93rem;
+  background: transparent;
+}
+
+.admin-filter-bar__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.admin-filter-pill {
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border, #e6ddd3);
+  background: #fff;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--color-text-muted, #5c534a);
+}
+
+.admin-filter-pill.is-active {
+  background: var(--color-accent, #ea580c);
+  border-color: var(--color-accent, #ea580c);
+  color: #fff;
+}
+
+.admin-catalog-list,
+.admin-suggestions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.admin-cat-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.admin-cat-card__toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  background: transparent;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  flex: 1;
+}
+
+.admin-cat-card__toggle strong {
+  display: block;
+  font-size: 1.04rem;
+  color: var(--color-text, #231f1b);
+}
+
+.admin-cat-card__toggle span {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--color-text-muted, #5c534a);
+}
+
+.admin-cat-card__body {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border, #ece2d7);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.admin-sub-block {
+  background: #fffaf5;
+  border: 1px solid rgba(234, 88, 12, 0.14);
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+}
+
+.admin-sub-block__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.admin-sub-block__head h4 {
+  margin: 0;
+  font-size: 0.96rem;
+}
+
+.admin-sub-block__head h4 span {
+  color: var(--color-text-muted, #5c534a);
+  font-weight: 500;
+}
+
+.admin-skill-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.admin-skill-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--color-border, #e6ddd3);
+}
+
+.admin-skill-row.is-inactive {
+  opacity: 0.68;
+  background: #f8f5f1;
+}
+
+.admin-skill-row__info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.admin-skill-badge {
+  font-size: 0.78rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #fff2e6;
+  color: #b45309;
+  font-weight: 600;
+}
+
+.admin-skill-row__actions,
+.admin-inline-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.admin-inline-edit--wide {
+  width: 100%;
+}
+
+.admin-inline-edit--wide input {
+  flex: 1 1 220px;
+}
+
+.btn--sm {
+  padding: 0.38rem 0.68rem;
+  font-size: 0.82rem;
+}
+
+.admin-muted {
+  margin: 0;
+  color: var(--color-text-muted, #5c534a);
+  font-size: 0.86rem;
+}
+
+.admin-suggestion-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.admin-suggestion-card h3 {
+  margin: 0.35rem 0 0.2rem;
+  font-size: 1.1rem;
+}
+
+.admin-suggestion-card__meta {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--color-text-muted, #5c534a);
+}
+
+.admin-suggestion-card__desc {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  background: #fffaf5;
+  border: 1px solid var(--color-border, #ece2d7);
+  font-size: 0.92rem;
+}
+
+.admin-suggestion-review-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.admin-suggestion-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.provider-suggestions-strip {
+  margin-top: 1.25rem;
+}
+
+.provider-suggestions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+}
+
+.provider-suggestion-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 12px;
+  background: #fffaf5;
+  border: 1px solid var(--color-border, #e6ddd3);
+}
+
+.provider-suggestion-item p {
+  margin: 0.2rem 0 0;
+  font-size: 0.84rem;
+  color: var(--color-text-muted, #5c534a);
+}
+

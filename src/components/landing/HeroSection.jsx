@@ -1,24 +1,74 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
-  BookOpen,
+  BarChart3,
   CheckCircle2,
-  Clock,
-  HeartHandshake,
   MapPin,
   Play,
+  Search,
   Sparkles,
-  Users,
 } from 'lucide-react';
 import { useLanguage } from '../../context/useLanguage';
 import './HeroSection.css';
 
-export default function HeroSection({ onOpenDemo }) {
+export default function HeroSection({ onOpenDemo, onSearchSkills }) {
   const { t } = useLanguage();
+  const navigate = useNavigate();
+  const [heroQuery, setHeroQuery] = useState('');
+
+  const handleHeroSearch = (event) => {
+    event.preventDefault();
+    if (onSearchSkills) {
+      onSearchSkills(heroQuery);
+      return;
+    }
+    navigate('/explore');
+  };
 
   return (
     <section id="top" className="hero">
       <div className="container hero__grid">
+        {/* Left side: Indian mentor/learner portrait + decorative skill tags */}
+        <div className="hero__visual">
+          <div className="hero__photo-frame">
+            <img
+              src="/images/hero-indian-woman.jpg"
+              alt="Confident Indian woman holding a notebook ready to share skills on SkillBridge"
+              className="hero__photo"
+            />
+
+            <span className="hero__tag hero__tag--top-left">
+              <Sparkles size={13} />
+              <span>Business &amp; Tech</span>
+            </span>
+
+            <span className="hero__tag hero__tag--mid-left">
+              <Sparkles size={13} />
+              <span>Creative Arts</span>
+            </span>
+
+            <span className="hero__tag hero__tag--right">
+              <Sparkles size={13} />
+              <span>Language Skills</span>
+            </span>
+
+            <div className="hero__progress-card" aria-hidden="true">
+              <div className="hero__progress-card-head">
+                <BarChart3 size={14} />
+                <span>Your Learning Progress</span>
+              </div>
+              <div className="hero__mini-bars">
+                <span style={{ height: '38%' }} />
+                <span style={{ height: '56%' }} />
+                <span style={{ height: '74%' }} />
+                <span className="is-peak" style={{ height: '94%' }} />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right side: Bold heading, description, search bar, and CTAs */}
         <div className="hero__content">
           <div className="hero__badge">
             <Sparkles size={15} />
@@ -26,17 +76,38 @@ export default function HeroSection({ onOpenDemo }) {
           </div>
 
           <h1 className="hero__title">
-            {t.hero.titleLine1}
-            <span className="hero__title-accent">{t.hero.titleAccent}</span>
-            {t.hero.titleLine3}
+            Discover Skills.
+            <span className="hero__title-accent">Share Knowledge.</span>
+            Grow Together.
           </h1>
 
-          <p className="hero__subtitle">{t.hero.subtitle}</p>
+          <p className="hero__subtitle">
+            Connect directly with talented local learners, experienced mentors, and skilled
+            neighbours. Learn practical real-world skills, share your own knowledge, and grow
+            together through affordable sessions and community skill exchange.
+          </p>
+
+          <form className="hero__search-form" onSubmit={handleHeroSearch}>
+            <div className="hero__search-input-wrap">
+              <Search size={18} />
+              <input
+                type="text"
+                value={heroQuery}
+                onChange={(e) => setHeroQuery(e.target.value)}
+                placeholder="Search skills, mentors, or topics..."
+                aria-label="Search skills, mentors, or topics"
+              />
+            </div>
+            <button type="submit" className="btn btn--primary hero__explore-btn">
+              <span>Explore Skills</span>
+              <ArrowRight size={17} />
+            </button>
+          </form>
 
           <div className="hero__ctas">
-            <Link to="/register" className="btn btn--primary hero__cta-primary">
+            <Link to="/register" className="btn btn--secondary hero__cta-secondary">
               <span>{t.hero.primaryCta}</span>
-              <ArrowRight size={18} />
+              <ArrowRight size={16} />
             </Link>
 
             <button
@@ -44,91 +115,19 @@ export default function HeroSection({ onOpenDemo }) {
               className="btn btn--secondary"
               onClick={onOpenDemo}
             >
-              <Play size={16} fill="currentColor" />
+              <Play size={15} fill="currentColor" />
               <span>{t.hero.secondaryCta}</span>
             </button>
           </div>
 
           <div className="hero__trust">
             <div className="hero__trust-item">
-              <CheckCircle2 size={18} />
+              <CheckCircle2 size={17} />
               <span>{t.hero.trust1}</span>
             </div>
             <div className="hero__trust-item">
-              <MapPin size={18} />
+              <MapPin size={17} />
               <span>{t.hero.trust2}</span>
-            </div>
-            <div className="hero__trust-item">
-              <Clock size={18} />
-              <span>{t.hero.trust3}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="hero__visual">
-          <div className="hero__card-backdrop" aria-hidden="true" />
-
-          <div className="hero__showcase-card">
-            <div className="hero__showcase-header">
-              <span className="hero__showcase-pill">{t.hero.showcasePill}</span>
-              <span className="hero__showcase-dot" />
-            </div>
-
-            <div className="hero__showcase-body">
-              <div className="hero__session-preview">
-                <div className="hero__avatar-group">
-                  <span className="hero__avatar">AP</span>
-                  <span className="hero__avatar hero__avatar--alt">FK</span>
-                </div>
-                <div>
-                  <p className="hero__session-title">{t.hero.showcaseTitle}</p>
-                  <p className="hero__session-meta">{t.hero.showcaseMeta}</p>
-                </div>
-              </div>
-
-              <div className="hero__progress-box">
-                <div className="hero__progress-row">
-                  <span>{t.hero.showcaseActivityTitle}</span>
-                  <strong>{t.hero.showcaseActivityStatus}</strong>
-                </div>
-                <div className="hero__progress-track">
-                  <div className="hero__progress-fill" />
-                </div>
-                <div className="hero__progress-tags">
-                  <span>{t.hero.showcaseTag1}</span>
-                  <span>{t.hero.showcaseTag2}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="hero__float-stat hero__float-stat--members">
-            <span className="hero__float-icon">
-              <Users size={18} />
-            </span>
-            <div>
-              <strong>{t.hero.statMembersLabel}</strong>
-              <span>{t.hero.statMembersSub}</span>
-            </div>
-          </div>
-
-          <div className="hero__float-stat hero__float-stat--rating">
-            <span className="hero__float-icon">
-              <HeartHandshake size={18} />
-            </span>
-            <div>
-              <strong>{t.hero.statRatingLabel}</strong>
-              <span>{t.hero.statRatingSub}</span>
-            </div>
-          </div>
-
-          <div className="hero__float-stat hero__float-stat--skills">
-            <span className="hero__float-icon">
-              <BookOpen size={18} />
-            </span>
-            <div>
-              <strong>{t.hero.statSkillsLabel}</strong>
-              <span>{t.hero.statSkillsSub}</span>
             </div>
           </div>
         </div>

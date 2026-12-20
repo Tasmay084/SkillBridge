@@ -11,6 +11,7 @@ import {
 } from 'firebase/firestore';
 import { auth, db, isFirebaseConfigured } from '../firebase/config';
 import { getUserProfile } from './userService';
+import { SKILL_MASTER_LIST } from '../utils/skillMasterList';
 
 const COLLECTION = 'skillListings';
 
@@ -20,14 +21,85 @@ function assertDbReady() {
   }
 }
 
+function resolveMasterTaxonomyIds(data = {}) {
+  const rawCategory = (data.categoryId || data.category || '').trim();
+  const rawSubcategory = (data.subcategoryId || data.subcategoryName || '').trim();
+  const rawSkill = (data.skillId || data.masterSkillId || data.skillName || '').trim();
+
+  let matchedCategory = SKILL_MASTER_LIST.find(
+    (cat) => cat.id === rawCategory || cat.name.toLowerCase() === rawCategory.toLowerCase()
+  );
+  let matchedSubcategory = null;
+  let matchedSkill = null;
+
+  if (matchedCategory) {
+    matchedSubcategory = matchedCategory.subcategories.find(
+      (sub) => sub.id === rawSubcategory || sub.name.toLowerCase() === rawSubcategory.toLowerCase()
+    );
+    if (matchedSubcategory && rawSkill) {
+      matchedSkill = matchedSubcategory.skills.find(
+        (sk) => sk.id === rawSkill || sk.name.toLowerCase() === rawSkill.toLowerCase()
+      );
+    }
+    if (!matchedSkill && rawSkill) {
+      for (const sub of matchedCategory.subcategories) {
+        const found = sub.skills.find(
+          (sk) => sk.id === rawSkill || sk.name.toLowerCase() === rawSkill.toLowerCase()
+        );
+        if (found) {
+          matchedSubcategory = sub;
+          matchedSkill = found;
+          break;
+        }
+      }
+    }
+  } else if (rawSkill) {
+    for (const cat of SKILL_MASTER_LIST) {
+      for (const sub of cat.subcategories) {
+        const found = sub.skills.find(
+          (sk) => sk.id === rawSkill || sk.name.toLowerCase() === rawSkill.toLowerCase()
+        );
+        if (found) {
+          matchedCategory = cat;
+          matchedSubcategory = sub;
+          matchedSkill = found;
+          break;
+        }
+      }
+      if (matchedSkill) break;
+    }
+  }
+
+  const categoryId = matchedCategory?.id || rawCategory;
+  const categoryName = matchedCategory?.name || (data.categoryName || '').trim() || rawCategory;
+  const subcategoryId = matchedSubcategory?.id || (data.subcategoryId || '').trim();
+  const subcategoryName =
+    matchedSubcategory?.name || (data.subcategoryName || '').trim() || subcategoryId;
+  const skillId = matchedSkill?.id || (data.skillId || data.masterSkillId || '').trim();
+  const masterSkillId = skillId;
+  const skillName = matchedSkill?.name || (data.skillName || '').trim();
+
+  return {
+    category: categoryId || categoryName,
+    categoryId,
+    categoryName,
+    subcategoryId,
+    subcategoryName,
+    skillId,
+    masterSkillId,
+    skillName,
+  };
+}
+
 function normalizeListingPayload(data) {
   const pricingType = data.pricingType || 'free-exchange';
   const parsedPrice = pricingType === 'paid' ? Number(data.price) || 0 : 0;
   const teachingMode = data.teachingMode || 'in-person';
+  const taxonomy = resolveMasterTaxonomyIds(data);
 
   return {
     title: data.title.trim(),
-    category: data.category,
+    ...taxonomy,
     description: data.description.trim(),
     experienceLevel: data.experienceLevel || 'Beginner-Friendly',
     teachTopics: data.teachTopics.trim(),

@@ -15,14 +15,16 @@ import RoleSwitcher from '../../components/dashboard/RoleSwitcher';
 import EditProfileModal from '../../components/dashboard/EditProfileModal';
 import LearnerWorkspace from '../../components/dashboard/LearnerWorkspace';
 import ProviderWorkspace from '../../components/dashboard/ProviderWorkspace';
+import AdminSkillManager from '../../components/dashboard/AdminSkillManager';
 import { useAuth } from '../../context/useAuth';
 import { addRoleToAccount, switchActiveRole } from '../../services/userService';
 import './DashboardPage.css';
 
 export default function DashboardPage() {
   const navigate = useNavigate();
-  const { user, profile, refreshProfile, logout } = useAuth();
+  const { user, profile, isAdmin, refreshProfile, logout } = useAuth();
   const [busy, setBusy] = useState(false);
+  const [adminViewOpen, setAdminViewOpen] = useState(false);
   const [editProfileOpen, setEditProfileOpen] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState('');
@@ -109,10 +111,28 @@ export default function DashboardPage() {
             <RoleSwitcher
               roles={roles}
               activeRole={activeRole}
-              onSwitchRole={handleSwitchRole}
+              onSwitchRole={(nextRole) => {
+                setAdminViewOpen(false);
+                handleSwitchRole(nextRole);
+              }}
               onAddRole={handleAddRole}
               busy={busy}
             />
+            {isAdmin && (
+              <div style={{ marginTop: '0.75rem', display: 'flex', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  className={`btn ${adminViewOpen ? 'btn--primary' : 'btn--secondary'}`}
+                  onClick={() => setAdminViewOpen((prev) => !prev)}
+                >
+                  <span>
+                    {adminViewOpen
+                      ? 'Back to Workspace'
+                      : 'Admin: Master Skill Management & Approvals'}
+                  </span>
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="dashboard__layout">
@@ -183,12 +203,18 @@ export default function DashboardPage() {
             </aside>
 
             <div className="dashboard__main">
-              {activeRole === 'learner' && roles.includes('learner') && (
-                <LearnerWorkspace user={user} profile={profile} />
-              )}
+              {isAdmin && adminViewOpen ? (
+                <AdminSkillManager />
+              ) : (
+                <>
+                  {activeRole === 'learner' && roles.includes('learner') && (
+                    <LearnerWorkspace user={user} profile={profile} />
+                  )}
 
-              {activeRole === 'provider' && roles.includes('provider') && (
-                <ProviderWorkspace user={user} profile={profile} />
+                  {activeRole === 'provider' && roles.includes('provider') && (
+                    <ProviderWorkspace user={user} profile={profile} />
+                  )}
+                </>
               )}
             </div>
           </div>

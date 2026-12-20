@@ -14,6 +14,28 @@ import { auth, db, isFirebaseConfigured } from '../firebase/config';
 
 const VALID_ROLES = ['learner', 'provider'];
 
+function normalizeSelectedSkills(selectedSkills = []) {
+  if (!Array.isArray(selectedSkills)) return [];
+  const seen = new Set();
+  const clean = [];
+  for (const item of selectedSkills) {
+    const skillId = String(item?.skillId || '').trim();
+    const skillName = String(item?.skillName || '').trim();
+    if (!skillId || !skillName || seen.has(skillId)) continue;
+    seen.add(skillId);
+    clean.push({
+      skillId,
+      skillName,
+      categoryId: String(item?.categoryId || '').trim(),
+      categoryName: String(item?.categoryName || '').trim(),
+      subcategoryId: String(item?.subcategoryId || '').trim(),
+      subcategoryName: String(item?.subcategoryName || '').trim(),
+      level: String(item?.level || 'Beginner-Friendly').trim(),
+    });
+  }
+  return clean;
+}
+
 function assertFirestoreReady() {
   if (!isFirebaseConfigured || !db) {
     throw new Error(
@@ -29,6 +51,7 @@ export async function createUserProfile({
   phoneNumber,
   location,
   roles,
+  selectedSkills = [],
   emailVerified = false,
 }) {
   assertFirestoreReady();
@@ -38,6 +61,9 @@ export async function createUserProfile({
   );
   const safeRoles = normalizedRoles.length > 0 ? normalizedRoles : ['learner'];
   const activeRole = safeRoles[0];
+  const safeSelectedSkills = safeRoles.includes('provider')
+    ? normalizeSelectedSkills(selectedSkills)
+    : [];
 
   const userRef = doc(db, 'users', uid);
   const profilePayload = {
@@ -48,6 +74,7 @@ export async function createUserProfile({
     location: location.trim(),
     roles: safeRoles,
     activeRole,
+    selectedSkills: safeSelectedSkills,
     photoURL: '',
     emailVerified: Boolean(emailVerified),
     createdAt: serverTimestamp(),
@@ -62,6 +89,7 @@ export async function createUserProfile({
       fullName: profilePayload.fullName,
       location: profilePayload.location,
       roles: safeRoles,
+      selectedSkills: safeSelectedSkills,
       photoURL: '',
     });
   }
@@ -75,25 +103,26 @@ export async function syncPublicProviderProfile({
   location,
   bio = '',
   roles,
+  selectedSkills,
   photoURL = '',
 }) {
   assertFirestoreReady();
   if (!roles.includes('provider')) return;
 
   const publicRef = doc(db, 'publicProfiles', uid);
-  await setDoc(
-    publicRef,
-    {
-      uid,
-      fullName,
-      location,
-      bio,
-      roles,
-      photoURL,
-      updatedAt: serverTimestamp(),
-    },
-    { merge: true }
-  );
+  const payload = {
+    uid,
+    fullName,
+    location,
+    bio,
+    roles,
+    photoURL,
+    updatedAt: serverTimestamp(),
+  };
+  if (Array.isArray(selectedSkills)) {
+    payload.selectedSkills = normalizeSelectedSkills(selectedSkills);
+  }
+  await setDoc(publicRef, payload, { merge: true });
 }
 
 export async function updateUserProfile(uid, updates, currentProfile) {
@@ -260,4 +289,16 @@ export async function addRoleToAccount(uid, newRole, currentProfile) {
 
   return updatedRoles;
 }
+
+export async function checkIsAdmin(uid, profile = null) {
+  if (!uid || !isFirebaseConfigured || !db) return false;
+  if (profile?.isAdmin === true) return true;
+  try {
+    const adminSnap = await getDoc(doc(db, 'admins', uid));
+    return adminSnap.exists() && adminSnap.data()?.isActive === true;
+  } catch {
+    return false;
+  }
+}
+
 

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import PublicLayout from '../layouts/PublicLayout';
 import HeroSection from '../components/landing/HeroSection';
+import PlatformStats from '../components/landing/PlatformStats';
 import SearchFilterBar from '../components/landing/SearchFilterBar';
 import SkillCategories from '../components/landing/SkillCategories';
 import FeaturedProviders from '../components/landing/FeaturedProviders';
@@ -69,9 +70,19 @@ export default function HomePage() {
 
   const hasActiveFilters = searchQuery.trim().length > 0 || selectedCategory !== 'all';
 
+  const handleHeroSearch = (query) => {
+    setSearchQuery(query);
+    scrollToProviders();
+  };
+
   return (
     <PublicLayout>
-      <HeroSection onOpenDemo={() => setDemoOpen(true)} />
+      <HeroSection
+        onOpenDemo={() => setDemoOpen(true)}
+        onSearchSkills={handleHeroSearch}
+      />
+
+      <PlatformStats />
 
       <SearchFilterBar
         searchQuery={searchQuery}

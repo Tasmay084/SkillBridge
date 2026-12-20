@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   Calendar,
@@ -10,6 +10,7 @@ import {
   MessageSquare,
   Plus,
   Power,
+  Sparkles,
   Trash2,
   X,
 } from 'lucide-react';
@@ -33,14 +34,32 @@ import {
   subscribeToProviderRequests,
   updateSessionRequestStatus,
 } from '../../services/requestService';
-import { SKILL_CATEGORIES, getSkillsByCategory } from '../../utils/skillMasterList';
+import { useAuth } from '../../context/useAuth';
+import { getMasterSkillCatalog } from '../../services/masterSkillService';
+import {
+  SKILL_CATEGORIES,
+  SKILL_MASTER_LIST,
+  findSkillLocationByTitle,
+  getSkillsBySubcategory,
+  getSubcategoriesByCategory,
+} from '../../utils/skillMasterList';
+import ExpandableSkillBrowser from '../skills/ExpandableSkillBrowser';
 import CancelSessionModal from './CancelSessionModal';
 import ConversationPanel from './ConversationPanel';
+import SuggestSkillModal from './SuggestSkillModal';
+import { getProviderSkillSuggestions } from '../../services/skillSuggestionService';
 import './Workspace.css';
 
 const EMPTY_FORM = {
   title: '',
   category: 'education',
+  categoryId: 'education',
+  categoryName: 'Education & Tutoring',
+  subcategoryId: '',
+  subcategoryName: '',
+  skillId: '',
+  masterSkillId: '',
+  skillName: '',
   description: '',
   experienceLevel: 'Beginner-Friendly',
   teachTopics: '',
@@ -49,15 +68,26 @@ const EMPTY_FORM = {
   location: '',
   pricingType: 'free-exchange',
   price: '0',
+  isActive: true,
 };
 
 const CATEGORY_MAP = Object.fromEntries(SKILL_CATEGORIES.map((c) => [c.id, c.name]));
 
 export default function ProviderWorkspace({ user, profile }) {
+  const { refreshProfile } = useAuth();
   const [activeTab, setActiveTab] = useState('listings');
   const [listings, setListings] = useState([]);
   const [requests, setRequests] = useState([]);
+  const [masterCatalog, setMasterCatalog] = useState(SKILL_MASTER_LIST);
   const [availability, setAvailability] = useState({ sessionDurationMinutes: 60, slots: [] });
+
+  const categoryMap = useMemo(
+    () => ({
+      ...CATEGORY_MAP,
+      ...Object.fromEntries(masterCatalog.map((c) => [c.id, c.name])),
+    }),
+    [masterCatalog]
+  );
 
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState('');
@@ -67,13 +97,16 @@ export default function ProviderWorkspace({ user, profile }) {
   // Delete & Cancel Confirmation State
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
-  const [selectedMasterSkill, setSelectedMasterSkill] = useState('__custom__');
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [cancelTarget, setCancelTarget] = useState(null);
 
   // Availability Form State
   const [newDay, setNewDay] = useState('Sat');
   const [newTime, setNewTime] = useState('10:00');
+
+  // Skill Suggestions State
+  const [suggestModalOpen, setSuggestModalOpen] = useState(false);
+  const [mySuggestions, setMySuggestions] = useState([]);
 
   // Messaging State
   const [selectedRequestId, setSelectedRequestId] = useState(null);
@@ -82,12 +115,14 @@ export default function ProviderWorkspace({ user, profile }) {
     if (!user?.uid) return;
     setLoading(true);
     try {
-      const [myListings, myAvail] = await Promise.all([
+      const [myListings, myAvail, suggestions] = await Promise.all([
         getProviderListings(user.uid),
         getProviderAvailability(user.uid),
+        getProviderSkillSuggestions(user.uid).catch(() => []),
       ]);
       setListings(myListings);
       setAvailability(myAvail);
+      setMySuggestions(suggestions);
     } catch (err) {
       setError(err.message || 'Failed to load provider workspace.');
     } finally {
@@ -97,6 +132,7 @@ export default function ProviderWorkspace({ user, profile }) {
 
   useEffect(() => {
     loadAll();
+    getMasterSkillCatalog().then(setMasterCatalog).catch(() => {});
   }, [loadAll]);
 
   useEffect(() => {
@@ -121,6 +157,18 @@ export default function ProviderWorkspace({ user, profile }) {
     setError('');
     setFeedback('');
 
+    if (!form.category) {
+      setError('Please select a skill category.');
+      return;
+    }
+    if (!editingId && !form.subcategoryId) {
+      setError('Please select a subcategory from the Master Skill List.');
+      return;
+    }
+    if (!editingId && !form.skillId) {
+      setError('Please select a skill from the Master Skill List.');
+      return;
+    }
     if (form.title.trim().length < 3) {
       setError('Skill title must be at least 3 characters.');
       return;
@@ -138,13 +186,14 @@ export default function ProviderWorkspace({ user, profile }) {
     try {
       if (editingId) {
         await updateSkillListing(editingId, form);
-        setFeedback('Skill listing updated successfully.');
+        await saveProviderAvailability(user.uid, availability);
+        setFeedback('Skill listing and availability updated successfully.');
       } else {
         await createSkillListing(user.uid, profile, form);
-        setFeedback('New skill listing published!');
+        await saveProviderAvailability(user.uid, availability);
+        setFeedback('New skill listing and availability published!');
       }
       setForm({ ...EMPTY_FORM, location: profile?.location || '' });
-      setSelectedMasterSkill('__custom__');
       setEditingId(null);
       setActiveTab('listings');
       await loadAll();
@@ -156,15 +205,23 @@ export default function ProviderWorkspace({ user, profile }) {
   };
 
   const startEditListing = (item) => {
-    const categoryId = item.category || 'education';
-    const matchingSkill = getSkillsByCategory(categoryId).find(
-      (s) => s.name.toLowerCase() === (item.title || '').trim().toLowerCase()
-    );
+    const categoryId = item.categoryId || item.category || 'education';
+    const matchedSkill = findSkillLocationByTitle(item.title, masterCatalog);
+    const resolvedSubId = item.subcategoryId || matchedSkill?.subcategoryId || '';
+    const resolvedSubName = item.subcategoryName || matchedSkill?.subcategoryName || '';
+    const resolvedSkillId = item.skillId || item.masterSkillId || matchedSkill?.id || '';
+
     setEditingId(item.id);
-    setSelectedMasterSkill(matchingSkill ? matchingSkill.name : '__custom__');
     setForm({
       title: item.title || '',
       category: categoryId,
+      categoryId,
+      categoryName: item.categoryName || categoryMap[categoryId] || '',
+      subcategoryId: resolvedSubId,
+      subcategoryName: resolvedSubName,
+      skillId: resolvedSkillId,
+      masterSkillId: resolvedSkillId,
+      skillName: item.skillName || matchedSkill?.name || '',
       description: item.description || '',
       experienceLevel: item.experienceLevel || 'Beginner-Friendly',
       teachTopics: item.teachTopics || '',
@@ -173,6 +230,7 @@ export default function ProviderWorkspace({ user, profile }) {
       location: item.location === 'Online' ? '' : item.location || '',
       pricingType: item.pricingType || 'free-exchange',
       price: String(item.price || 0),
+      isActive: item.isActive !== undefined ? Boolean(item.isActive) : true,
     });
     setActiveTab('create');
   };
@@ -308,6 +366,14 @@ export default function ProviderWorkspace({ user, profile }) {
   const upcomingSessions = requests.filter((r) => r.status === 'Accepted');
   const selectedConversation = requests.find((r) => r.id === selectedRequestId) || requests[0];
 
+  const openCreateListingForm = () => {
+    setError('');
+    setFeedback('');
+    setEditingId(null);
+    setForm({ ...EMPTY_FORM, location: profile?.location || '' });
+    setActiveTab('create');
+  };
+
   return (
     <div className="workspace">
       <div className="workspace__tabs" role="tablist" aria-label="Provider Workspace">
@@ -321,13 +387,9 @@ export default function ProviderWorkspace({ user, profile }) {
         <button
           type="button"
           className={activeTab === 'create' ? 'is-active' : ''}
-          onClick={() => {
-            setEditingId(null);
-            setForm({ ...EMPTY_FORM, location: profile?.location || '' });
-            setActiveTab('create');
-          }}
+          onClick={openCreateListingForm}
         >
-          {editingId ? 'Edit Listing' : 'Create Skill Listing'}
+          {editingId ? 'Edit Listing' : '+ Create Listing'}
         </button>
         <button
           type="button"
@@ -357,6 +419,13 @@ export default function ProviderWorkspace({ user, profile }) {
         >
           My Conversations
         </button>
+        <button
+          type="button"
+          onClick={() => setSuggestModalOpen(true)}
+        >
+          <Sparkles size={14} style={{ marginRight: '0.35rem', verticalAlign: 'middle' }} />
+          Suggest a New Skill
+        </button>
       </div>
 
       {error && (
@@ -373,7 +442,7 @@ export default function ProviderWorkspace({ user, profile }) {
         </div>
       )}
 
-      {loading ? (
+      {loading && activeTab !== 'create' ? (
         <div className="workspace__empty">
           <Loader2 size={24} className="spin" />
           <p>Loading your Provider workspace...</p>
@@ -382,13 +451,28 @@ export default function ProviderWorkspace({ user, profile }) {
         <>
           {activeTab === 'listings' && (
             <div className="workspace__panel">
+              <div
+                className="ws-card__top"
+                style={{ marginBottom: 14, justifyContent: 'space-between' }}
+              >
+                <h3 style={{ margin: 0 }}>My Published Skill Listings ({listings.length})</h3>
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  onClick={openCreateListingForm}
+                >
+                  <Plus size={16} />
+                  <span>Create Listing</span>
+                </button>
+              </div>
+
               {listings.length === 0 ? (
                 <div className="workspace__empty">
                   <p>You haven&apos;t created any skill listings yet.</p>
                   <button
                     type="button"
                     className="btn btn--primary"
-                    onClick={() => setActiveTab('create')}
+                    onClick={openCreateListingForm}
                   >
                     <Plus size={16} />
                     <span>Create Your First Skill Listing</span>
@@ -400,7 +484,7 @@ export default function ProviderWorkspace({ user, profile }) {
                     <article key={item.id} className="ws-card">
                       <div className="ws-card__top">
                         <span className="listing-card__category">
-                          {CATEGORY_MAP[item.category] || item.category}
+                          {categoryMap[item.category] || item.category}
                         </span>
                         <span
                           className={`status-pill ${
@@ -484,18 +568,69 @@ export default function ProviderWorkspace({ user, profile }) {
             <form className="ws-form" onSubmit={handleListingSubmit}>
               <h3>{editingId ? 'Edit Skill Listing' : 'Create a New Skill Listing'}</h3>
 
+              <ExpandableSkillBrowser
+                catalog={masterCatalog}
+                mode="select"
+                heading="Select a Skill to Teach"
+                categoriesHeading="Browse Categories"
+                selectedCategoryId={form.category}
+                selectedSubcategoryId={form.subcategoryId || 'all'}
+                selectedSkillId={form.skillId || 'all'}
+                onSelectSkill={({
+                  categoryId,
+                  categoryName,
+                  subcategoryId,
+                  subcategoryName,
+                  skill,
+                }) => {
+                  setForm((prev) => ({
+                    ...prev,
+                    category: categoryId,
+                    categoryId,
+                    categoryName,
+                    subcategoryId,
+                    subcategoryName,
+                    skillId: skill.id,
+                    masterSkillId: skill.id,
+                    skillName: skill.name,
+                    title: skill.name,
+                    experienceLevel: skill.level || prev.experienceLevel,
+                  }));
+                }}
+                onClearSelection={() => {
+                  setForm((prev) => ({
+                    ...prev,
+                    subcategoryId: '',
+                    subcategoryName: '',
+                    skillId: '',
+                    masterSkillId: '',
+                    skillName: '',
+                  }));
+                }}
+              />
+
               <div className="ws-form__grid">
                 <label>
                   Category *
                   <select
+                    required
                     value={form.category}
                     onChange={(e) => {
                       const nextCat = e.target.value;
-                      setForm({ ...form, category: nextCat });
-                      setSelectedMasterSkill('__custom__');
+                      setForm({
+                        ...form,
+                        category: nextCat,
+                        categoryId: nextCat,
+                        categoryName: categoryMap[nextCat] || '',
+                        subcategoryId: '',
+                        subcategoryName: '',
+                        skillId: '',
+                        masterSkillId: '',
+                        skillName: '',
+                      });
                     }}
                   >
-                    {SKILL_CATEGORIES.map((c) => (
+                    {masterCatalog.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.name}
                       </option>
@@ -504,50 +639,83 @@ export default function ProviderWorkspace({ user, profile }) {
                 </label>
 
                 <label>
-                  Select Skill from Master List
+                  Subcategory *
                   <select
-                    value={selectedMasterSkill}
+                    required={!editingId}
+                    value={form.subcategoryId}
                     onChange={(e) => {
-                      const chosen = e.target.value;
-                      setSelectedMasterSkill(chosen);
-                      if (chosen !== '__custom__') {
-                        const skillMeta = getSkillsByCategory(form.category).find(
-                          (s) => s.name === chosen
-                        );
-                        setForm((prev) => ({
-                          ...prev,
-                          title: chosen,
-                          experienceLevel: skillMeta?.level || prev.experienceLevel,
-                        }));
-                      }
+                      const nextSubId = e.target.value;
+                      const subMeta = getSubcategoriesByCategory(form.category, masterCatalog).find(
+                        (s) => s.id === nextSubId
+                      );
+                      setForm({
+                        ...form,
+                        subcategoryId: nextSubId,
+                        subcategoryName: subMeta?.name || '',
+                        skillId: '',
+                        masterSkillId: '',
+                        skillName: '',
+                      });
                     }}
                   >
-                    <option value="__custom__">Custom / Enter my own skill title</option>
-                    {getSkillsByCategory(form.category).map((skill) => (
-                      <option key={skill.name} value={skill.name}>
-                        {skill.name} ({skill.level})
+                    <option value="">Select a subcategory...</option>
+                    {getSubcategoriesByCategory(form.category, masterCatalog).map((sub) => (
+                      <option key={sub.id} value={sub.id}>
+                        {sub.name}
                       </option>
                     ))}
                   </select>
                 </label>
               </div>
 
-              <label>
-                Skill Title *
-                <input
-                  type="text"
-                  required
-                  value={form.title}
-                  onChange={(e) => {
-                    setForm({ ...form, title: e.target.value });
-                    const matchesMaster = getSkillsByCategory(form.category).some(
-                      (s) => s.name === e.target.value
-                    );
-                    if (!matchesMaster) setSelectedMasterSkill('__custom__');
-                  }}
-                  placeholder="Choose from the master list above or enter a custom skill title"
-                />
-              </label>
+              <div className="ws-form__grid">
+                <label>
+                  Skill from Master List *
+                  <select
+                    required={!editingId}
+                    value={form.skillId}
+                    disabled={!form.subcategoryId}
+                    onChange={(e) => {
+                      const chosenId = e.target.value;
+                      const skillMeta = getSkillsBySubcategory(
+                        form.category,
+                        form.subcategoryId,
+                        masterCatalog
+                      ).find((s) => s.id === chosenId);
+                      setForm((prev) => ({
+                        ...prev,
+                        skillId: chosenId,
+                        masterSkillId: chosenId,
+                        skillName: skillMeta?.name || '',
+                        title: skillMeta?.name || prev.title,
+                        experienceLevel: skillMeta?.level || prev.experienceLevel,
+                      }));
+                    }}
+                  >
+                    <option value="">
+                      {form.subcategoryId ? 'Select a skill...' : 'Select a subcategory first'}
+                    </option>
+                    {getSkillsBySubcategory(form.category, form.subcategoryId, masterCatalog).map(
+                      (skill) => (
+                        <option key={skill.id} value={skill.id}>
+                          {skill.name} ({skill.level})
+                        </option>
+                      )
+                    )}
+                  </select>
+                </label>
+
+                <label>
+                  Listing Title (Customizable) *
+                  <input
+                    type="text"
+                    required
+                    value={form.title}
+                    onChange={(e) => setForm({ ...form, title: e.target.value })}
+                    placeholder="Auto-filled from Master Skill or customize your title"
+                  />
+                </label>
+              </div>
 
               <label>
                 Detailed Description *
@@ -646,6 +814,93 @@ export default function ProviderWorkspace({ user, profile }) {
                       onChange={(e) => setForm({ ...form, price: e.target.value })}
                     />
                   </label>
+                )}
+
+                <label>
+                  Listing Status
+                  <select
+                    value={form.isActive ? 'active' : 'paused'}
+                    onChange={(e) => setForm({ ...form, isActive: e.target.value === 'active' })}
+                  >
+                    <option value="active">Active (Visible to Learners)</option>
+                    <option value="paused">Inactive (Paused)</option>
+                  </select>
+                </label>
+              </div>
+
+              <div className="ws-card" style={{ marginTop: 8, marginBottom: 8 }}>
+                <div className="ws-card__top" style={{ marginBottom: 10 }}>
+                  <strong>Session Duration &amp; Available Time Slots</strong>
+                  <small style={{ color: 'var(--color-text-muted)' }}>
+                    Learners can book from these slots
+                  </small>
+                </div>
+
+                <div className="ws-form__grid">
+                  <label>
+                    Session Duration
+                    <select
+                      value={availability.sessionDurationMinutes}
+                      onChange={(e) =>
+                        setAvailability((prev) => ({
+                          ...prev,
+                          sessionDurationMinutes: Number(e.target.value),
+                        }))
+                      }
+                    >
+                      <option value={30}>30 minutes</option>
+                      <option value={45}>45 minutes</option>
+                      <option value={60}>60 minutes</option>
+                      <option value={90}>90 minutes</option>
+                      <option value={120}>120 minutes</option>
+                    </select>
+                  </label>
+
+                  <label>
+                    Add Day &amp; Time Slot
+                    <div className="ws-availability__add" style={{ marginTop: 4 }}>
+                      <select value={newDay} onChange={(e) => setNewDay(e.target.value)}>
+                        {DAYS_OF_WEEK.map((d) => (
+                          <option key={d.code} value={d.code}>
+                            {d.label}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="time"
+                        value={newTime}
+                        onChange={(e) => setNewTime(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="btn btn--secondary"
+                        onClick={handleAddSlot}
+                      >
+                        <Plus size={15} />
+                        <span>Add</span>
+                      </button>
+                    </div>
+                  </label>
+                </div>
+
+                {availability.slots.length > 0 && (
+                  <div className="ws-slots" style={{ marginTop: 10 }}>
+                    {availability.slots.map((slot) => (
+                      <span key={slot.id} className="ws-slot-chip">
+                        <Clock size={14} />
+                        <span>
+                          {slot.day} • {slot.time}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveSlot(slot.id)}
+                          aria-label={`Remove ${slot.day} ${slot.time}`}
+                        >
+                          <X size={13} />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
                 )}
               </div>
 
@@ -965,6 +1220,51 @@ export default function ProviderWorkspace({ user, profile }) {
             </div>
           )}
         </>
+      )}
+
+      {mySuggestions.length > 0 && activeTab === 'listings' && (
+        <div className="dashboard-card provider-suggestions-strip">
+          <div className="dashboard-card__head-row">
+            <h3 style={{ margin: 0 }}>My Skill Suggestions ({mySuggestions.length})</h3>
+            <button
+              type="button"
+              className="btn btn--secondary btn--sm"
+              onClick={() => setSuggestModalOpen(true)}
+            >
+              <Sparkles size={13} />
+              <span>Suggest a New Skill</span>
+            </button>
+          </div>
+          <div className="provider-suggestions-list">
+            {mySuggestions.map((sug) => (
+              <div key={sug.id} className="provider-suggestion-item">
+                <div>
+                  <strong>{sug.proposedSkillName}</strong>
+                  <p>
+                    {sug.categoryName || sug.categoryId} → {sug.subcategoryName || sug.subcategoryId}
+                    {sug.reviewNote ? ` · Note: ${sug.reviewNote}` : ''}
+                  </p>
+                </div>
+                <span className={`status-pill status-pill--${sug.status}`}>{sug.status}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {suggestModalOpen && (
+        <SuggestSkillModal
+          catalog={masterCatalog}
+          providerUid={user.uid}
+          providerName={profile?.fullName || user.displayName || 'Community Provider'}
+          onClose={() => setSuggestModalOpen(false)}
+          onSubmitted={async () => {
+            setSuggestModalOpen(false);
+            setFeedback('Your skill suggestion has been submitted for administrator review.');
+            const latest = await getProviderSkillSuggestions(user.uid).catch(() => []);
+            setMySuggestions(latest);
+          }}
+        />
       )}
 
       {cancelTarget && (

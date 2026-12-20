@@ -33,6 +33,24 @@ service cloud.firestore {
       return activeRole is string && activeRole in roles;
     }
 
+    // Helper: authorized administrator (set only via Firebase Console / Admin SDK)
+    function isAdmin() {
+      return isSignedIn() && (
+        (exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+          && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.isActive == true)
+        || (exists(/databases/$(database)/documents/users/$(request.auth.uid))
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true)
+      );
+    }
+
+    // ------------------------------------------------------------------
+    // Authorized Administrators: /admins/{uid}
+    // ------------------------------------------------------------------
+    match /admins/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
     // ------------------------------------------------------------------
     // Private User Account Profiles: /users/{uid}
     // ------------------------------------------------------------------
@@ -47,6 +65,7 @@ service cloud.firestore {
         && request.resource.data.phoneNumber is string
         && request.resource.data.location is string
         && request.resource.data.emailVerified == request.auth.token.email_verified
+        && !('isAdmin' in request.resource.data)
         && hasValidRoles(request.resource.data.roles)
         && hasValidActiveRole(request.resource.data.activeRole, request.resource.data.roles);
 
@@ -446,6 +465,53 @@ service cloud.firestore {
         && resource.data.recipientUid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead', 'readAt'])
         && request.resource.data.isRead is bool;
+
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Central Master Skill List: /masterSkills/{categoryId}
+    // Public read; only authorized administrators can create or update
+    // ------------------------------------------------------------------
+    match /masterSkills/{categoryId} {
+      allow read: if true;
+
+      allow create, update: if isAdmin()
+        && request.resource.data.id is string
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.subcategories is list;
+
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Provider Skill Suggestions: /skillSuggestions/{suggestionId}
+    // Providers can submit pending suggestions; only admins can approve/reject
+    // ------------------------------------------------------------------
+    match /skillSuggestions/{suggestionId} {
+      allow read: if isSignedIn()
+        && (resource.data.providerUid == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn()
+        && userHasRole('provider')
+        && request.resource.data.providerUid == request.auth.uid
+        && request.resource.data.proposedSkillName is string
+        && request.resource.data.proposedSkillName.size() >= 2
+        && request.resource.data.proposedSkillName.size() <= 100
+        && request.resource.data.categoryId is string
+        && request.resource.data.categoryId.size() >= 1
+        && request.resource.data.subcategoryId is string
+        && request.resource.data.subcategoryId.size() >= 1
+        && request.resource.data.description is string
+        && request.resource.data.description.size() >= 5
+        && request.resource.data.description.size() <= 500
+        && request.resource.data.status == 'pending';
+
+      allow update: if isAdmin()
+        && request.resource.data.providerUid == resource.data.providerUid
+        && request.resource.data.status in ['approved', 'rejected'];
 
       allow delete: if false;
     }

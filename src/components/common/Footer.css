@@ -9,7 +9,7 @@
   grid-template-columns: 1.3fr 0.7fr 0.7fr 1.3fr;
   gap: 36px;
   padding-bottom: 44px;
-  border-bottom: 1px solid rgba(165, 214, 160, 0.2);
+  border-bottom: 1px solid rgba(253, 186, 116, 0.22);
 }
 
 .footer__brand {

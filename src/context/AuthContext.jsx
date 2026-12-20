@@ -2,17 +2,19 @@ import { useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth, isFirebaseConfigured } from '../firebase/config';
 import { logoutUser } from '../services/authService';
-import { getUserProfile, updateEmailVerifiedFlag } from '../services/userService';
+import { checkIsAdmin, getUserProfile, updateEmailVerifiedFlag } from '../services/userService';
 import { AuthContext } from './useAuth';
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(isFirebaseConfigured);
 
   const loadUserProfile = useCallback(async (firebaseUser) => {
     if (!firebaseUser) {
       setProfile(null);
+      setIsAdmin(false);
       return null;
     }
 
@@ -30,9 +32,12 @@ export function AuthProvider({ children }) {
         data = await getUserProfile(firebaseUser.uid);
       }
       setProfile(data);
+      const adminStatus = await checkIsAdmin(firebaseUser.uid, data);
+      setIsAdmin(adminStatus);
       return data;
     } catch {
       setProfile(null);
+      setIsAdmin(false);
       return null;
     }
   }, []);
@@ -62,11 +67,13 @@ export function AuthProvider({ children }) {
     await logoutUser();
     setUser(null);
     setProfile(null);
+    setIsAdmin(false);
   }, []);
 
   const value = {
     user,
     profile,
+    isAdmin,
     loading,
     isAuthenticated: Boolean(user),
     isEmailVerified: Boolean(user?.emailVerified),
